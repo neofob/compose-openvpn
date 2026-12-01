@@ -19,7 +19,7 @@ services:
     command:
       - ovpn_run
       - --cipher
-      - AES-256-GCM
+      - "${OVPN_CIPHER}"
       - --max-clients
       - "${MAX_CLIENTS}"
 

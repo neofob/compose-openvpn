@@ -1,19 +1,19 @@
 # A wrapper to generate server/client keys
 #
-# __author__: tuan t. pham
+# __author__ tuan t. pham
 
 # Load environment settings
 include .env
 include .makefile_rc
 
-.PHONY: volume passwd genconfig
+.PHONY: volume genpasswd genconfig server save_server save_pki load_server load_pki client get_client get_all list help dump_env rm_env rm_volume rm_passwd
 
-env: volume passwd genconfig
+env: volume genpasswd genconfig
 
 volume:
 	docker volume create ${OVPN_DATA}
 
-passwd:
+genpasswd:
 	${OVPN_SCRIPTS}/genpass.sh > ${OVPN_PASSWD}
 
 # Add these if you need to customize
@@ -33,7 +33,6 @@ genconfig:
 		-C ${OVPN_CIPHER} \
 		-a ${OVPN_AUTH}
 
-.PHONY: server save_server save_pki load_server load_pki client get_client get_all list help
 server:
 	docker run \
 		--net=none \
@@ -84,6 +83,7 @@ load_pki:
 
 client:
 	docker run -e EASYRSA_KEY_SIZE=${OVPN_KEY_SIZE} \
+		-e EASYRSA_NON_INTERACTIVE=yes \
 		--net=none \
 		--log-driver=none \
 		-v ${OVPN_DATA}:/etc/openvpn \
@@ -123,14 +123,14 @@ help:
 	@echo	"\033[1;31menv:\033[0m"
 	@echo	"\tSetup the environment before generating server/client keys with these targets:"
 	@echo	"\t* volume Docker volume '$(OVPN_DATA)'"
-	@echo	"\t* passwd Random password for self-signed cert in '$(OVPN_PASSWD)'"
+	@echo	"\t* genpasswd Random password for self-signed cert in '$(OVPN_PASSWD)'"
 	@echo	"\t* genconfig Generate default config in docker volume  '$(OVPN_DATA)'"
 	@echo
 	@echo	"\033[1;31mvolume\033[0m"
 	@echo	"\tCreate openvpn data volume"
 	@echo	"\t* Default volume '$(OVPN_DATA)'"
 	@echo
-	@echo	"\033[1;31mpasswd\033[0m"
+	@echo	"\033[1;31mgenpasswd\033[0m"
 	@echo	"\tGenerate random password to '$(OVPN_PASSWD)'"
 	@echo
 	@echo	"\033[1;31mgenconfig\033[0m"
